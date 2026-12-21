@@ -35,8 +35,10 @@ public:
 	ResourceBuilding(
 		ResourceBuildingType _type,
 		SDL_Renderer* _renderer,
-		SDL_FPoint const& pos,
-		Grid const& grid,
+		Grid& _grid,
+		Camera& _camera,
+		int _grid_pos_x,
+		int _grid_pos_y,
 		float _scale,
 		FC_Font* font,
 		int tiles_x, int tiles_y
@@ -48,26 +50,10 @@ public:
 	void pan(float dx, float dy);
 
 	/*
-	 * If mouse is pressed over object, returns True. Otherwise, handles mouse
-	 * not pressed over object and returns False.
-	 */
-	bool mouse_press(float mx, float my, float scale);
-
-	/*
 	 * Handles updates for when mouse is pressed over object and returns
 	 * the amount of resources collected from the mouse press.
 	 */
 	void mouse_press_update(float scale, unsigned int& wheat, unsigned int& wood);
-
-	/*
-	 * @param farmhouses For collision detection
-	 * 
-	 * Only call this function if the object is being dragged. This function does not check if
-	 * the mouse is dragging it, it just assumes it.
-	 */
-	void mouse_drag(float mx, float my, float scale);
-	
-	bool mouse_release(float scale);
 
 	/*
 	 * Zoom based on mouse position and scale
@@ -75,8 +61,6 @@ public:
 	void mouse_wheel(int mouse_x, int mouse_y, float scale_ratio);
 
 	void render(SDL_Renderer* renderer, float scale);
-
-	void render_information(SDL_Renderer* renderer, float scale);
 
 	void update();
 
@@ -94,48 +78,24 @@ public:
 	float get_pos_x() const;
 	float get_pos_y() const;
 
-	void set_tiling_colour(SDL_Color const& colour);
-
-private:
-	void update_grid_pos(float scale);
-
-	bool is_clicked(float mx, float my, float scale);
-
 private:
 	ResourceBuildingType type;
 
-	Grid const& grid;
-
 	SDL_Renderer* renderer;
+
+	Grid& grid;
+	Camera& camera;
 
 	// Display
 	SDL_Texture* texture;
 	int texture_width, texture_height;
 
-	// Position
-	float actual_pos_x, actual_pos_y;
-	float grid_pos_x, grid_pos_y;
-
-	float offset_x, offset_y;
+	int grid_pos_x, grid_pos_y;
 
 	bool display_resource;
 	float resource_amount;
 	float resource_per_sec;
 	float resource_capacity;
-
-	bool show_information;
-	SDL_FRect info_rect;
-
-	enum State
-	{
-		PLACED,
-		DRAGGING_OK,
-		DRAGGING_OCCUPIED
-	} state;
-
-	SDL_Color tiling_colour;
-
-	float starting_grid_pos_x, starting_grid_pos_y;
 
 	int tiles_x, tiles_y;
 
@@ -150,17 +110,4 @@ private:
 	 */
 	float information_width;
 	FC_Font* font;
-	FC_Font* info_tab_font;
-	enum class InfoTab {
-		Info,
-		Stats,
-		COUNT
-	} tab;
-
-	enum class Animate {
-		Closed,
-		Opening,
-		Opened,
-		Closing
-	} animate;
 };

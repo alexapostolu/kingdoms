@@ -1,6 +1,7 @@
 ﻿#include "scene.hpp"
 #include "base.hpp"
-#include "battle.hpp"
+#include "player.hpp"
+#include "camera.hpp"
 
 #include "SDL.h"
 
@@ -71,25 +72,21 @@ int main(int argc, char* argv[])
 
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-
+	Player player{ screen_width / 2, screen_height / 2, (screen_width / 32), (screen_height / 32)};
 	Base base(window, renderer, screen_width, screen_height);
-	Battle battle(window, renderer, screen_width, screen_height);
 
 	Scene::current_scene = &base;
 	Scene::scenes[0] = &base;
-	Scene::scenes[1] = &battle;
 
 
 	SDL_Event event;
 
 	enum class MouseState {
 		Clicked,
-		Dragged,
 		NONE
 	} mouse_state = MouseState::NONE;
 
 	Uint32 mouse_down_time;
-
 
 	while (true)
 	{
@@ -111,39 +108,60 @@ int main(int argc, char* argv[])
 			}
 			case SDL_MOUSEBUTTONUP:
 			{
-				if (mouse_state == MouseState::Clicked)
-					Scene::current_scene->handle_mouse_click(mouse_x, mouse_y);
-				else if (mouse_state == MouseState::Dragged)
-					Scene::current_scene->handle_mouse_drag_end(mouse_x, mouse_y);
-
 				mouse_state = MouseState::NONE;
 
 				break;
 			}
-
-			case SDL_MOUSEWHEEL:
-				Scene::current_scene->handle_scroll(event.wheel.y);
+			case SDL_KEYDOWN:
+			{
+				if (event.key.type == SDL_KEYDOWN)
+				{
+					switch (event.key.keysym.sym)
+					{
+					case SDLK_w:
+						player.actual_y -= 10;
+						Scene::current_scene->camera.y = player.actual_y - screen_height / 2;
+						break;
+					case SDLK_a:
+						player.actual_x -= 10;
+						Scene::current_scene->camera.x = player.actual_x - screen_width / 2;
+						break;
+					case SDLK_s:
+						player.actual_y += 10;
+						Scene::current_scene->camera.y = player.actual_y - screen_height / 2;
+						break;
+					case SDLK_d:
+						player.actual_x += 10;
+						Scene::current_scene->camera.x = player.actual_x - screen_width / 2;
+						break;
+					default:
+						break;
+					}
+				}
 				break;
+			}
 
 			case SDL_QUIT:
 				goto END_GAME_LOOP;
 			}
 		}
 
-		// Turn a mouse press into a mouse drag if the mouse is held down for
-		// more than 200 ms.
-		if (mouse_state == MouseState::Clicked &&
-			SDL_GetTicks() - mouse_down_time > 200)
-		{
-			Scene::current_scene->handle_mouse_drag_start(mouse_x, mouse_y);
-			mouse_state = MouseState::Dragged;
-		}
-
-		if (mouse_state == MouseState::Dragged)
-			Scene::current_scene->handle_mouse_drag_duration(mouse_x, mouse_y);
-
 		Scene::current_scene->update();
 		Scene::current_scene->render();
+
+		// Render player background
+		Scene::current_scene->render_rectangle(
+			player.actual_x / 32 * 32,
+			player.actual_y / 32 * 32,
+			32, 32,
+			0, 0, 0, 0,
+			150, 150, 150, 122
+		);
+
+		// Render player
+		SDL_Rect pos = { screen_width / 2 - 13, screen_height / 2 - 13, 25, 25 };
+		SDL_SetRenderDrawColor(renderer, 0, 137, 255, 255);
+		SDL_RenderFillRect(renderer, &pos);
 
 		SDL_RenderPresent(renderer);
 	}
