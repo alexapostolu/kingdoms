@@ -73,6 +73,7 @@ int main(int argc, char* argv[])
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
 	Player player{ screen_width / 2, screen_height / 2, (screen_width / 32), (screen_height / 32)};
+	int facing = 0;
 	Base base(window, renderer, screen_width, screen_height);
 
 	Scene::current_scene = &base;
@@ -83,7 +84,8 @@ int main(int argc, char* argv[])
 	SDL_Event event;
 
 	enum class MouseState {
-		Clicked,
+		Click,
+		Hold,
 		NONE
 	} mouse_state = MouseState::NONE;
 
@@ -103,13 +105,18 @@ int main(int argc, char* argv[])
 			case SDL_MOUSEBUTTONDOWN:
 			{
 				mouse_down_time = SDL_GetTicks();
-				mouse_state = MouseState::Clicked;
+
+				if (mouse_state == MouseState::NONE && SDL_GetTicks() - mouse_down_time > 200)
+					mouse_state = MouseState::Hold;
 
 				break;
 			}
 			case SDL_MOUSEBUTTONUP:
 			{
-				mouse_state = MouseState::NONE;
+				if (SDL_GetTicks() - mouse_down_time < 200)
+					mouse_state = MouseState::Click;
+				else
+					mouse_state = MouseState::NONE;
 
 				break;
 			}
@@ -122,18 +129,22 @@ int main(int argc, char* argv[])
 					case SDLK_w:
 						player.actual_y -= 10;
 						Scene::current_scene->camera.y = player.actual_y - screen_height / 2;
+						facing = 0;
 						break;
 					case SDLK_a:
 						player.actual_x -= 10;
 						Scene::current_scene->camera.x = player.actual_x - screen_width / 2;
+						facing = 1;
 						break;
 					case SDLK_s:
 						player.actual_y += 10;
 						Scene::current_scene->camera.y = player.actual_y - screen_height / 2;
+						facing = 2;
 						break;
 					case SDLK_d:
 						player.actual_x += 10;
 						Scene::current_scene->camera.x = player.actual_x - screen_width / 2;
+						facing = 3;
 						break;
 					default:
 						break;
@@ -165,11 +176,24 @@ int main(int argc, char* argv[])
 			Scene::TILE_SIDE, Scene::TILE_SIDE * 2,
 			false
 		);
-		//SDL_Rect pos = { screen_width / 2 - 13, screen_height / 2 - 13, 25, 25 };
-		//SDL_SetRenderDrawColor(renderer, 0, 137, 255, 255);
-		//SDL_RenderFillRect(renderer, &pos);
+
+		if (mouse_state == MouseState::Click)
+		{
+			printf("brih");
+			if (facing == 0)
+				base.grid.set_soil((player.actual_x + 16) / 32, (player.actual_y + 16) / 32 - 1, true);
+			if (facing == 1)
+				base.grid.set_soil((player.actual_x + 16) / 32 - 1, (player.actual_y + 16) / 32, true);
+			if (facing == 2)
+				base.grid.set_soil((player.actual_x + 16) / 32, (player.actual_y + 16) / 32 + 1, true);
+			if (facing == 3)
+				base.grid.set_soil((player.actual_x + 16) / 32 + 1, (player.actual_y + 16) / 32, true);
+		}
 
 		SDL_RenderPresent(renderer);
+
+		if (mouse_state == MouseState::Click)
+			mouse_state = MouseState::NONE;
 	}
 
 END_GAME_LOOP:;

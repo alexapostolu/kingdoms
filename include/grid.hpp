@@ -11,6 +11,7 @@ struct Tile
 {
 	float x, y;
 	bool occupied;
+	bool soil;
 };
 
 class Grid : private Object
@@ -19,7 +20,8 @@ public:
 	explicit Grid(Scene& _scene, int screen_width_mid, int screen_height_mid);
 
 public:
-	void set_occupied(int x, int y, bool occupied);
+	void set_occupied(int tile_x, int tile_y, bool occupied);
+	void set_soil(int tile_x, int tile_y, bool soil);
 
 public:
 	void render(SDL_Renderer* renderer, float scale);
