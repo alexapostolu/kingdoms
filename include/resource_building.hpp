@@ -32,11 +32,10 @@ public:
 	 * @param pos The inital position used to calculate the grid snap
 	 *   position
 	 */
-	ResourceBuilding(
+	explicit ResourceBuilding(
 		ResourceBuildingType _type,
-		SDL_Renderer* _renderer,
+		Scene& _scene,
 		Grid& _grid,
-		Camera& _camera,
 		int _grid_pos_x,
 		int _grid_pos_y,
 		float _scale,
@@ -48,12 +47,6 @@ public:
 
 public:
 	void pan(float dx, float dy);
-
-	/*
-	 * Handles updates for when mouse is pressed over object and returns
-	 * the amount of resources collected from the mouse press.
-	 */
-	void mouse_press_update(float scale, unsigned int& wheat, unsigned int& wood);
 
 	/*
 	 * Zoom based on mouse position and scale
@@ -79,12 +72,11 @@ public:
 	float get_pos_y() const;
 
 private:
+	Scene& scene;
+
 	ResourceBuildingType type;
 
-	SDL_Renderer* renderer;
-
 	Grid& grid;
-	Camera& camera;
 
 	// Display
 	SDL_Texture* texture;
@@ -98,12 +90,6 @@ private:
 	float resource_capacity;
 
 	int tiles_x, tiles_y;
-
-	/*
-	 * Resource icon and collection animation.
-	 */
-	ResourceAnimation resource_animation;
-	bool animate_collection;
 
 	/*
 	 * Information card.

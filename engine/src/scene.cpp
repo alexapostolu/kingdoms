@@ -43,11 +43,11 @@ void Scene::create_texture_from_png(std::string const& png)
 }
 
 void Scene::render_rectangle(
-	int x, int y, int w, int h,
+	int x, int y, int tile_w, int tile_h,
 	int border_r, int border_g, int border_b, int border_a,
 	int fill_r, int fill_g, int fill_b, int fill_a)
 {
-	SDL_Rect rect{ x - camera.x, y - camera.y, w, h };
+	SDL_Rect rect{ x - camera.x, y - camera.y, tile_w, tile_h };
 
 	SDL_SetRenderDrawColor(renderer, fill_r, fill_g, fill_b, fill_a);
 	SDL_RenderFillRect(renderer, &rect);
@@ -58,12 +58,24 @@ void Scene::render_rectangle(
 
 void Scene::render_texture(
 	std::string const& texture,
-	int x, int y, int w, int h)
+	int x, int y, int w, int h,
+	bool camera_relative)
 {
-	SDL_Rect grass_rect = {
-		x - camera.x, y - camera.y,
-		w, h
-	};
+	if (camera_relative) {
+		SDL_Rect grass_rect = {
+			x - camera.x, y - camera.y,
+			w, h
+		};
 
-	SDL_RenderCopy(renderer, textures[texture], NULL, &grass_rect);
+		SDL_RenderCopy(renderer, textures[texture], NULL, &grass_rect);
+	}
+	else {
+		SDL_Rect grass_rect = {
+			x, y,
+			w, h
+		};
+
+		SDL_RenderCopy(renderer, textures[texture], NULL, &grass_rect);
+	}
+
 }

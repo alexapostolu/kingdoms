@@ -21,9 +21,9 @@ Base::Base(SDL_Window* _window, SDL_Renderer* _renderer, int sw, int sh)
 	FC_LoadFont(font, renderer, "../../assets/Cinzel.ttf", screen_height / 48, FC_MakeColor(255, 255, 255, 255), TTF_STYLE_NORMAL);
 
 	resource_buildings = {
-		ResourceBuilding(ResourceBuildingType::FARMHOUSE, renderer, grid, camera, 0, 0, scale, font, 3, 3),
-		ResourceBuilding(ResourceBuildingType::FARMHOUSE, renderer, grid, camera, 4, 0, scale, font, 3, 3),
-		ResourceBuilding(ResourceBuildingType::LUMBERMILL, renderer, grid, camera, 5, 5, scale, font, 4, 4)
+		ResourceBuilding(ResourceBuildingType::FARMHOUSE, *this, grid, 0, 0, scale, font, 8, 8),
+		ResourceBuilding(ResourceBuildingType::FARMHOUSE, *this, grid, 9, 0, scale, font, 8, 8),
+		ResourceBuilding(ResourceBuildingType::LUMBERMILL, *this, grid, 10, 10, scale, font, 4, 4)
 	};
 
 	for (auto& resource_building : resource_buildings)

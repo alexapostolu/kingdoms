@@ -41,14 +41,15 @@ public:
 	);
 
 	void render_rectangle(
-		int x, int y, int w, int h,
+		int x, int y, int tile_w, int tile_h,
 		int border_r, int border_g, int border_b, int border_a,
 		int fill_r, int fill_g, int fill_b, int fill_a
 	);
 
 	void render_texture(
 		std::string const& texture,
-		int x, int y, int w, int h
+		int x, int y, int w, int h,
+		bool camera_relative = true
 	);
 
 public:

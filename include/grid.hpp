@@ -19,13 +19,18 @@ public:
 	explicit Grid(Scene& _scene, int screen_width_mid, int screen_height_mid);
 
 public:
+	void set_occupied(int x, int y, bool occupied);
+
+public:
 	void render(SDL_Renderer* renderer, float scale);
 
 public:
-	static constexpr int WIDTH = 40;
-	static constexpr int HEIGHT = 20;
+	static constexpr int COLS = 40;
+	static constexpr int ROWS = 20;
+	static constexpr int tile_width = 1;
+	static constexpr int tile_height = 1;
 
 	Scene& scene;
 
-	std::array<std::array<Tile, WIDTH>, HEIGHT> data;
+	std::array<std::array<Tile, COLS>, ROWS> data;
 };

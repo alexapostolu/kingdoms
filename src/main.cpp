@@ -78,6 +78,7 @@ int main(int argc, char* argv[])
 	Scene::current_scene = &base;
 	Scene::scenes[0] = &base;
 
+	Scene::current_scene->create_texture_from_png("../../assets/player.png");
 
 	SDL_Event event;
 
@@ -151,17 +152,22 @@ int main(int argc, char* argv[])
 
 		// Render player background
 		Scene::current_scene->render_rectangle(
-			player.actual_x / 32 * 32,
-			player.actual_y / 32 * 32,
-			32, 32,
+			(player.actual_x + 16) / 32 * 32,
+			(player.actual_y + 16) / 32 * 32,
+			Scene::TILE_SIDE, Scene::TILE_SIDE,
 			0, 0, 0, 0,
 			150, 150, 150, 122
 		);
 
 		// Render player
-		SDL_Rect pos = { screen_width / 2 - 13, screen_height / 2 - 13, 25, 25 };
-		SDL_SetRenderDrawColor(renderer, 0, 137, 255, 255);
-		SDL_RenderFillRect(renderer, &pos);
+		Scene::current_scene->render_texture("../../assets/player.png",
+			screen_width / 2, screen_height / 2 - 48,
+			Scene::TILE_SIDE, Scene::TILE_SIDE * 2,
+			false
+		);
+		//SDL_Rect pos = { screen_width / 2 - 13, screen_height / 2 - 13, 25, 25 };
+		//SDL_SetRenderDrawColor(renderer, 0, 137, 255, 255);
+		//SDL_RenderFillRect(renderer, &pos);
 
 		SDL_RenderPresent(renderer);
 	}
