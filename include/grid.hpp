@@ -1,38 +1,60 @@
 #pragma once
 
-#include "scene.hpp"
 #include "object.hpp"
+#include "building.hpp"
 
 #include "SDL.h"
 
-#include <array>
+#include <optional>
+#include <string>
+#include <vector>
+
+enum class TileState
+{
+	Occupied,
+	Grass,
+	Tilled,
+	Watered
+};
 
 struct Tile
 {
-	float x, y;
-	bool occupied;
-	bool soil;
+	int x, y;
+	TileState state;
 };
 
 class Grid : private Object
 {
 public:
-	explicit Grid(Scene& _scene, int screen_width_mid, int screen_height_mid);
+	Grid(
+		SDL_Renderer* _renderer,
+		int _rows, int _columns,
+		int starting_x, int starting_y
+	);
 
 public:
-	void set_occupied(int tile_x, int tile_y, bool occupied);
-	void set_soil(int tile_x, int tile_y, bool soil);
+	std::optional<TileState> get_state(int tile_x, int tile_y);
+	void set_state(int tile_x, int tile_y, TileState state);
+
+	void add_object(
+		SDL_Texture* texture,
+		int tile_x, int tile_y,
+		int tile_width, int tile_height
+	);
 
 public:
-	void render(SDL_Renderer* renderer, float scale);
+	void render();
 
 public:
-	static constexpr int COLS = 40;
-	static constexpr int ROWS = 20;
-	static constexpr int tile_width = 1;
-	static constexpr int tile_height = 1;
+	SDL_Renderer* renderer;
 
-	Scene& scene;
+	int rows, columns;
+	std::vector<std::vector<Tile>> tiles;
 
-	std::array<std::array<Tile, COLS>, ROWS> data;
+	std::vector<Building> buildings;
+
+private:
+	SDL_Texture* grass_tile;
+	SDL_Texture* soil_tile;
+	SDL_Texture* soil_watered_tile;
 };

@@ -1,73 +1,122 @@
 #include "grid.hpp"
 
+#include "scene.hpp"
+#include "common.hpp"
+
 #include "SDL.h"
 #include "SDL_image.h"
 
+#include <optional>
 #include <cassert>
 
-Grid::Grid(Scene& _scene, int screen_width_mid, int screen_height_mid)
-	: scene(_scene)
+Grid::Grid(
+	SDL_Renderer* _renderer,
+	int _rows, int _columns,
+	int starting_x, int starting_y)
+	: renderer(_renderer)
+	, rows(_rows), columns(_columns)
 {
-	float starting_x = 0;
-	float starting_y = 0;
-
-	for (int i = 0; i < ROWS; ++i)
+	tiles.resize(rows);
+	for (int y = 0; y < rows; ++y)
 	{
-		for (int j = 0; j < COLS; ++j)
+		tiles[y].resize(columns);
+		for (int x = 0; x < columns; ++x)
 		{
-			data[i][j] = {
-				starting_x + (32 * j),
-				starting_y + (32 * i)
+			tiles[y][x] = {
+				starting_x + (32 * x),
+				starting_y + (32 * y),
+				TileState::Grass
 			};
 		}
 	}
 
-	scene.create_texture_from_png("../../assets/grass.png");
-	scene.create_texture_from_png("../../assets/soil.png");
+	grass_tile = night::create_texture_from_png(renderer, "../../assets/grass.png");
+	soil_tile = night::create_texture_from_png(renderer, "../../assets/soil.png");
+	soil_watered_tile = night::create_texture_from_png(renderer, "../../assets/soil_watered.png");
 }
 
-void Grid::set_occupied(int tile_x, int tile_y, bool occupied)
+std::optional<TileState> Grid::get_state(int tile_x, int tile_y)
 {
-	assert(tile_x >= 0 && tile_x < COLS && tile_y >= 0 && tile_y < ROWS);
+	if (tile_x < 0 || tile_x >= columns || tile_y < 0 || tile_y >= rows)
+		return std::nullopt;
 
-	data[tile_y][tile_x].occupied = occupied;
+	return tiles[tile_y][tile_x].state;
 }
 
-void Grid::set_soil(int tile_x, int tile_y, bool soil)
+void Grid::set_state(int tile_x, int tile_y, TileState state)
 {
-	assert(tile_x >= 0 && tile_x < COLS && tile_y >= 0 && tile_y < ROWS);
+	assert(tile_x >= 0 && tile_x < columns && tile_y >= 0 && tile_y < rows);
 
-	data[tile_y][tile_x].soil = soil;
+	tiles[tile_y][tile_x].state = state;
 }
 
-void Grid::render(SDL_Renderer* renderer, float scale)
+void Grid::add_object(
+	SDL_Texture* texture,
+	int tile_x, int tile_y,
+	int tile_width, int tile_height)
 {
-	for (int i = 0; i < ROWS; ++i)
+	for (int y = 0; y < tile_height; ++y)
 	{
-		for (int j = 0; j < COLS; ++j)
+		for (int x = 0; x < tile_width; ++x)
+			tiles[tile_y + y][tile_x + x].state = TileState::Occupied;
+	}
+
+	buildings.emplace_back(Building{ texture, tile_width, tile_height, tiles[tile_y][tile_x].x, tiles[tile_y][tile_x].y });
+}
+
+void Grid::render()
+{
+	for (int i = 0; i < rows; ++i)
+	{
+		for (int j = 0; j < columns; ++j)
 		{
-            if (data[i][j].occupied)
+            if (tiles[i][j].state == TileState::Occupied)
             {
-				scene.render_rectangle(
-					data[i][j].x, data[i][j].y, Scene::TILE_SIDE, Scene::TILE_SIDE,
-					160, 160, 160, 120,
-					202, 202, 202, 180
-				);
+				SDL_Rect rect{ Scene::apply_camera_x(tiles[i][j].x), Scene::apply_camera_y(tiles[i][j].y), Scene::TILE_SIDE, Scene::TILE_SIDE };
+
+				SDL_SetRenderDrawColor(renderer, 200, 200, 200, 180);
+				SDL_RenderFillRect(renderer, &rect);
+
+				SDL_SetRenderDrawColor(renderer, 160, 160, 160, 120);
+				SDL_RenderDrawRect(renderer, &rect);
             }
-			else if (data[i][j].soil)
+			else if (tiles[i][j].state == TileState::Tilled)
 			{
-				scene.render_texture(
-					"../../assets/soil.png",
-					data[i][j].x, data[i][j].y, Scene::TILE_SIDE, Scene::TILE_SIDE
-				);
+				SDL_Rect grass_rect = {
+					Scene::apply_camera_x(tiles[i][j].x), Scene::apply_camera_y(tiles[i][j].y),
+					Scene::TILE_SIDE, Scene::TILE_SIDE
+				};
+
+				SDL_RenderCopy(renderer, soil_tile, NULL, &grass_rect);
+			}
+			else if (tiles[i][j].state == TileState::Watered)
+			{
+				SDL_Rect grass_rect = {
+					Scene::apply_camera_x(tiles[i][j].x), Scene::apply_camera_y(tiles[i][j].y),
+					Scene::TILE_SIDE, Scene::TILE_SIDE
+				};
+
+				SDL_RenderCopy(renderer, soil_watered_tile, NULL, &grass_rect);
 			}
             else
             {
-				scene.render_texture(
-					"../../assets/grass.png",
-					data[i][j].x, data[i][j].y, Scene::TILE_SIDE, Scene::TILE_SIDE
-				);
+				SDL_Rect grass_rect = {
+					Scene::apply_camera_x(tiles[i][j].x), Scene::apply_camera_y(tiles[i][j].y),
+					Scene::TILE_SIDE, Scene::TILE_SIDE
+				};
+
+				SDL_RenderCopy(renderer, grass_tile, NULL, &grass_rect);
             }
 		}
+	}
+
+	for (auto const& building : buildings)
+	{
+		SDL_Rect grass_rect = {
+			Scene::apply_camera_x(building.x), Scene::apply_camera_y(building.y),
+			building.tile_width * Scene::TILE_SIDE, building.tile_height * Scene::TILE_SIDE
+		};
+
+		SDL_RenderCopy(renderer, building.texture, NULL, &grass_rect);
 	}
 }

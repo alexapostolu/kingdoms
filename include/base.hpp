@@ -1,51 +1,43 @@
 #pragma once
 
 #include "scene.hpp"
-#include "resource_building.hpp"
-#include "button.hpp"
+#include "grid.hpp"
+#include "player.hpp"
 
 #include "SDL.h"
-
-#include <forward_list>
+#include "SDL_FontCache.h"
 
 class Base : public Scene
 {
 public:
-	Base(SDL_Window* _window, SDL_Renderer* _renderer, int sw, int sh);
+	Base(
+		SDL_Window* _window,
+		SDL_Renderer* _renderer,
+		int _screen_width, int _screen_height
+	);
 
 public:
-	void update() override;
-
 	void render() override;
 
+	void handle_key_press_w() override;
+	void handle_key_press_a() override;
+	void handle_key_press_s() override;
+	void handle_key_press_d() override;
+	void handle_key_press_numeric(int num) override;
+
+	void handle_mouse_click(int mouse_x, int mouse_y) override;
+
 private:
-	/*
-	 * 
-	 */
-	void update_buildings();
-
-	/*
-	 * 
-	 */
 	void render_background();
-
-	/*
-	 * Renders all the buildings and their associated animations.
-	 */
-	void render_buildings();
 
 	void render_mouse_coords();
 
 public:
 	int screen_width, screen_height;
 
-	float x, y;
-
-	int zoom_x, zoom_y;
-
+	Player player;
 	Grid grid;
-
-	std::forward_list<ResourceBuilding> resource_buildings;
+	SDL_Texture* house;
 
 	FC_Font* font;
 

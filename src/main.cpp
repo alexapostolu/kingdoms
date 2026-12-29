@@ -1,7 +1,5 @@
 ﻿#include "scene.hpp"
 #include "base.hpp"
-#include "player.hpp"
-#include "camera.hpp"
 
 #include "SDL.h"
 
@@ -72,14 +70,8 @@ int main(int argc, char* argv[])
 
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-	Player player{ screen_width / 2, screen_height / 2, (screen_width / 32), (screen_height / 32)};
-	int facing = 0;
 	Base base(window, renderer, screen_width, screen_height);
-
 	Scene::current_scene = &base;
-	Scene::scenes[0] = &base;
-
-	Scene::current_scene->create_texture_from_png("../../assets/player.png");
 
 	SDL_Event event;
 
@@ -114,7 +106,10 @@ int main(int argc, char* argv[])
 			case SDL_MOUSEBUTTONUP:
 			{
 				if (SDL_GetTicks() - mouse_down_time < 200)
-					mouse_state = MouseState::Click;
+				{
+					Scene::current_scene->handle_mouse_click(mouse_x, mouse_y);
+					mouse_state = MouseState::NONE;
+				}
 				else
 					mouse_state = MouseState::NONE;
 
@@ -127,25 +122,31 @@ int main(int argc, char* argv[])
 					switch (event.key.keysym.sym)
 					{
 					case SDLK_w:
-						player.actual_y -= 10;
-						Scene::current_scene->camera.y = player.actual_y - screen_height / 2;
-						facing = 0;
+						Scene::current_scene->handle_key_press_w();
 						break;
 					case SDLK_a:
-						player.actual_x -= 10;
-						Scene::current_scene->camera.x = player.actual_x - screen_width / 2;
-						facing = 1;
+						Scene::current_scene->handle_key_press_a();
 						break;
 					case SDLK_s:
-						player.actual_y += 10;
-						Scene::current_scene->camera.y = player.actual_y - screen_height / 2;
-						facing = 2;
+						Scene::current_scene->handle_key_press_s();
 						break;
 					case SDLK_d:
-						player.actual_x += 10;
-						Scene::current_scene->camera.x = player.actual_x - screen_width / 2;
-						facing = 3;
+						Scene::current_scene->handle_key_press_d();
 						break;
+
+					case SDLK_0:
+					case SDLK_1:
+					case SDLK_2:
+					case SDLK_3:
+					case SDLK_4:
+					case SDLK_5:
+					case SDLK_6:
+					case SDLK_7:
+					case SDLK_8:
+					case SDLK_9:
+						Scene::current_scene->handle_key_press_numeric(static_cast<int>(event.key.keysym.sym) - static_cast<int>(SDLK_0));
+						break;
+
 					default:
 						break;
 					}
@@ -158,42 +159,9 @@ int main(int argc, char* argv[])
 			}
 		}
 
-		Scene::current_scene->update();
 		Scene::current_scene->render();
 
-		// Render player background
-		Scene::current_scene->render_rectangle(
-			(player.actual_x + 16) / 32 * 32,
-			(player.actual_y + 16) / 32 * 32,
-			Scene::TILE_SIDE, Scene::TILE_SIDE,
-			0, 0, 0, 0,
-			150, 150, 150, 122
-		);
-
-		// Render player
-		Scene::current_scene->render_texture("../../assets/player.png",
-			screen_width / 2, screen_height / 2 - 48,
-			Scene::TILE_SIDE, Scene::TILE_SIDE * 2,
-			false
-		);
-
-		if (mouse_state == MouseState::Click)
-		{
-			printf("brih");
-			if (facing == 0)
-				base.grid.set_soil((player.actual_x + 16) / 32, (player.actual_y + 16) / 32 - 1, true);
-			if (facing == 1)
-				base.grid.set_soil((player.actual_x + 16) / 32 - 1, (player.actual_y + 16) / 32, true);
-			if (facing == 2)
-				base.grid.set_soil((player.actual_x + 16) / 32, (player.actual_y + 16) / 32 + 1, true);
-			if (facing == 3)
-				base.grid.set_soil((player.actual_x + 16) / 32 + 1, (player.actual_y + 16) / 32, true);
-		}
-
 		SDL_RenderPresent(renderer);
-
-		if (mouse_state == MouseState::Click)
-			mouse_state = MouseState::NONE;
 	}
 
 END_GAME_LOOP:;

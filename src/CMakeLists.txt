@@ -1,7 +1,7 @@
 file(GLOB SOURCE_FILES "*.cpp")
 add_executable(kingdoms ${SOURCE_FILES} ${SDL_fontcache_DIR}/SDL_FontCache.c)
 
-target_link_libraries(kingdoms engine)
+target_link_libraries(kingdoms)
 
 # Specify the SDL2 and SDL2_ttf library directories
 target_link_libraries(kingdoms
